@@ -1,1 +1,9 @@
 node_modules
+logs/
+.neon_local/
+
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.development.example
+!.env.production.example

@@ -1,0 +1,35 @@
+# Development: app + Neon Local proxy.
+# Neon Local creates a fresh ephemeral branch of your Neon project on start
+# and deletes it on stop, so every `up` gets a clean copy of the database.
+#
+#   docker compose -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.dev.yml down   # deletes the ephemeral branch
+
+services:
+  neon-local:
+    image: neondatabase/neon_local:latest
+    container_name: acquisitions-neon-local
+    ports:
+      - '5433:5432' # host 5433 (5432 is used by local Postgres) lets host tools (psql, Drizzle Studio) reach the branch too
+    env_file: .env.development # NEON_API_KEY, NEON_PROJECT_ID, optional PARENT_BRANCH_ID
+    # Optional: keep one persistent branch per Git branch instead of ephemeral ones.
+    # On macOS this needs Docker Desktop's gRPC FUSE file sharing (not VirtioFS).
+    # environment:
+    #   DELETE_BRANCH: 'false'
+    # volumes:
+    #   - ./.neon_local/:/tmp/.neon_local
+    #   - ./.git/HEAD:/tmp/.git/HEAD:ro,consistent
+
+  app:
+    build:
+      context: .
+      target: development
+    container_name: acquisitions-app-dev
+    ports:
+      - '3000:3000'
+    env_file: .env.development # DATABASE_URL -> neon-local
+    depends_on:
+      - neon-local
+    volumes:
+      - ./src:/app/src # hot reload
+      - ./logs:/app/logs

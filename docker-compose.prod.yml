@@ -1,0 +1,16 @@
+# Production: app only. The database is Neon Cloud (serverless, managed by Neon),
+# reached over HTTPS through DATABASE_URL. No Neon Local proxy runs here.
+#
+#   docker compose -f docker-compose.prod.yml up --build -d
+
+services:
+  app:
+    build:
+      context: .
+      target: production
+    image: acquisitions:latest
+    container_name: acquisitions-app
+    ports:
+      - '3000:3000'
+    env_file: .env.production # DATABASE_URL -> *.neon.tech, JWT_SECRET, ARCJET_KEY
+    restart: unless-stopped
