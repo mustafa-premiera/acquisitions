@@ -46,12 +46,10 @@ const securityMiddleware = async (req, res, next) => {
         userAgent: req.get('User-Agent'),
         path: req.path,
       });
-      return res
-        .status(403)
-        .json({
-          error: 'Forbidden',
-          message: 'Access denied. Automated request are not allowed.',
-        });
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: 'Access denied. Automated request are not allowed.',
+      });
     }
 
     if (decision.isDenied() && decision.reason.isShield()) {
@@ -61,12 +59,10 @@ const securityMiddleware = async (req, res, next) => {
         path: req.path,
         method: req.method,
       });
-      return res
-        .status(403)
-        .json({
-          error: 'Forbidden',
-          message: 'Access denied. Shield protection triggered.',
-        });
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: 'Access denied. Shield protection triggered.',
+      });
     }
 
     if (decision.isDenied() && decision.reason.isRateLimit()) {
@@ -76,23 +72,19 @@ const securityMiddleware = async (req, res, next) => {
         path: req.path,
         method: req.method,
       });
-      return res
-        .status(429)
-        .json({
-          error: 'Too Many Requests',
-          message: 'Access denied. Rate limit exceeded.',
-        });
+      return res.status(429).json({
+        error: 'Too Many Requests',
+        message,
+      });
     }
 
     next();
   } catch (error) {
     console.error('Error in Arcjet middleware:', error);
-    res
-      .status(500)
-      .json({
-        error: 'Internal Server Error',
-        message: 'An error occurred while processing your request.',
-      });
+    res.status(500).json({
+      error: 'Internal Server Error',
+      message: 'An error occurred while processing your request.',
+    });
   }
 };
 

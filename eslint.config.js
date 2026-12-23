@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import prettierConfig from 'eslint-config-prettier';
 
 export default [
   js.configs.recommended,
@@ -32,6 +33,9 @@ export default [
       'prefer-arrow-callback': 'error',
     },
   },
+  // Last among rule configs: turns off formatting rules (indent, etc.) that
+  // conflict with Prettier, which owns formatting (npm run format:check).
+  prettierConfig,
   {
     files: ['tests/**/*.js'],
     languageOptions: {

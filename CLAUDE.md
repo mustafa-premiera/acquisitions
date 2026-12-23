@@ -77,7 +77,7 @@ The API field `name` maps to the DB column `username`. The controller maps it ba
 - **Auth:** JWT payload `{ id, email, role }`, 1h expiry (`utils/jwt.js`), stored in an `httpOnly`, `sameSite=strict` cookie named `token` (15 min `maxAge`; `secure` in production). Use `cookies.set/clear/get` from `utils/cookies.js`.
 - **Logging:** `import logger from '#config/logger.js'`; `logger.info` on success, `logger.error` on catch. Logs go to `logs/combined.log`, `logs/error.log` and the console (JSON in production).
 - **Responses:** success is `{ message, ...data }`; errors are `{ error: string }`. Arcjet errors are `{ error, message }`.
-- **Style:** 2-space indent, single quotes, semicolons, LF, `prefer-const`, arrow callbacks, `_`-prefixed unused args (ESLint + Prettier, `printWidth` 80).
+- **Style:** Prettier owns formatting (`eslint-config-prettier` turns off ESLint's conflicting rules; CI runs `npm run format:check`); rethrows pass `{ cause: error }`. 2-space indent, single quotes, semicolons, LF, `prefer-const`, arrow callbacks, `_`-prefixed unused args (ESLint + Prettier, `printWidth` 80).
 
 ## Adding a feature (checklist)
 
@@ -117,7 +117,6 @@ Docker: dev publishes the app on 3000 and Neon Local on **host 5433** (5432 is t
 11. **Inconsistent errors:** `users.controller.js` returns 500 itself instead of `next(error)`, and the middleware uses `console.error` instead of the logger.
 12. **Unused dependencies:** `pcrypt` is never imported (likely a typo for bcrypt) and `@arcjet/inspect` is unused.
 13. `.env.example` is git-ignored and may contain a real connection string. Don't commit it or copy from it.
-14. ESLint has pre-existing errors: `preserve-caught-error` on the service `throw new Error(...)` rethrows (add `{ cause: error }`).
 
 ## Working agreements for assistants
 

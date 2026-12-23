@@ -9,7 +9,7 @@ export const hashPassword = async password => {
     return await bcrypt.hash(password, 10);
   } catch (error) {
     logger.error('Error hashing password:', error);
-    throw new Error('Failed to hash password');
+    throw new Error('Failed to hash password', { cause: error });
   }
 };
 
@@ -18,7 +18,7 @@ export const comparePassword = async (password, hashedPassword) => {
     return await bcrypt.compare(password, hashedPassword);
   } catch (error) {
     logger.error('Error comparing password:', error);
-    throw new Error('Failed to compare password');
+    throw new Error('Failed to compare password', { cause: error });
   }
 };
 
