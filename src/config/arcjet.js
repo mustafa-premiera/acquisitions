@@ -5,7 +5,9 @@ const aj = arcjet({
   rules: [
     shield({ mode: 'LIVE' }),
     detectBot({
-      mode: 'LIVE', 
+      // Docker Desktop forwards requests from a private IP, which Arcjet flags as a bot.
+      // Only log bot decisions outside production.
+      mode: process.env.NODE_ENV === 'production' ? 'LIVE' : 'DRY_RUN',
       allow: [
         'CATEGORY:SEARCH_ENGINE', 
         'CATEGORY:PREVIEW',
