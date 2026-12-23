@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">31.5% </span>
+                <span class="strong">28.39% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>23/73</span>
+                <span class='fraction'>23/81</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">31.5% </span>
+                <span class="strong">28.39% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>23/73</span>
+                <span class='fraction'>23/81</span>
             </div>
         
             
@@ -136,7 +136,15 @@
 <a name='L71'></a><a href='#L71'>71</a>
 <a name='L72'></a><a href='#L72'>72</a>
 <a name='L73'></a><a href='#L73'>73</a>
-<a name='L74'></a><a href='#L74'>74</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -169,8 +177,16 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -234,8 +250,12 @@ export const getAllUsers = <span class="fstat-no" title="function not covered" >
 <span class="cstat-no" title="statement not covered" >  }</span>
 <span class="cstat-no" title="statement not covered" >};</span>
 &nbsp;
-export const getUserById = <span class="fstat-no" title="function not covered" >async (id) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  const [user] = await db.select(publicColumns).from(users).where(eq(users.id, id)).limit(1);</span>
+export const getUserById = <span class="fstat-no" title="function not covered" >async id =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >  const [user] = await db</span>
+<span class="cstat-no" title="statement not covered" >    .select(publicColumns)</span>
+<span class="cstat-no" title="statement not covered" >    .from(users)</span>
+<span class="cstat-no" title="statement not covered" >    .where(eq(users.id, id))</span>
+<span class="cstat-no" title="statement not covered" >    .limit(1);</span>
 <span class="cstat-no" title="statement not covered" >  if (!user) {</span>
 <span class="cstat-no" title="statement not covered" >    throw new Error('User not found');</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
@@ -265,13 +285,17 @@ export const updateUser = <span class="fstat-no" title="function not covered" >a
 <span class="cstat-no" title="statement not covered" >    values.email = email;</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
 <span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >  const [updatedUser] = await db.update(users).set(values).where(eq(users.id, id)).returning(publicColumns);</span>
+<span class="cstat-no" title="statement not covered" >  const [updatedUser] = await db</span>
+<span class="cstat-no" title="statement not covered" >    .update(users)</span>
+<span class="cstat-no" title="statement not covered" >    .set(values)</span>
+<span class="cstat-no" title="statement not covered" >    .where(eq(users.id, id))</span>
+<span class="cstat-no" title="statement not covered" >    .returning(publicColumns);</span>
 <span class="cstat-no" title="statement not covered" ></span>
 <span class="cstat-no" title="statement not covered" >  logger.info(`User ${updatedUser.email} updated successfully`);</span>
 <span class="cstat-no" title="statement not covered" >  return updatedUser;</span>
 <span class="cstat-no" title="statement not covered" >};</span>
 &nbsp;
-export const deleteUser = <span class="fstat-no" title="function not covered" >async (id) =&gt; {</span>
+export const deleteUser = <span class="fstat-no" title="function not covered" >async id =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  await getUserById(id); // throws 'User not found'</span>
 <span class="cstat-no" title="statement not covered" ></span>
 <span class="cstat-no" title="statement not covered" >  const [deletedUser] = await db</span>
@@ -289,7 +313,7 @@ export const deleteUser = <span class="fstat-no" title="function not covered" >a
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-23T12:35:40.918Z
+                at 2026-12-23T14:14:14.009Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
