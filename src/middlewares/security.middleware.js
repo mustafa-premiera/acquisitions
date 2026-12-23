@@ -41,25 +41,59 @@ const securityMiddleware = async (req, res, next) => {
     const decision = await client.protect(req);
 
     if (decision.isDenied() && decision.reason.isBot()) {
-      Logger.warn('Bot request Blocked', { ip: req.ip, userAgent: req.get('User-Agent'), path: req.path });
-      return res.status(403).json({ error: 'Forbidden', message: 'Access denied. Automated request are not allowed.' });
+      Logger.warn('Bot request Blocked', {
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        path: req.path,
+      });
+      return res
+        .status(403)
+        .json({
+          error: 'Forbidden',
+          message: 'Access denied. Automated request are not allowed.',
+        });
     }
 
     if (decision.isDenied() && decision.reason.isShield()) {
-      Logger.warn('Shield request blocked', { ip: req.ip, userAgent: req.get('User-Agent'), path: req.path, method: req.method });
-      return res.status(403).json({ error: 'Forbidden', message: 'Access denied. Shield protection triggered.' });
+      Logger.warn('Shield request blocked', {
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        path: req.path,
+        method: req.method,
+      });
+      return res
+        .status(403)
+        .json({
+          error: 'Forbidden',
+          message: 'Access denied. Shield protection triggered.',
+        });
     }
 
     if (decision.isDenied() && decision.reason.isRateLimit()) {
-      Logger.warn('Rate limit exceeded', { ip: req.ip, userAgent: req.get('User-Agent'), path: req.path, method: req.method });
-      return res.status(429).json({ error: 'Too Many Requests', message: 'Access denied. Rate limit exceeded.' });
+      Logger.warn('Rate limit exceeded', {
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        path: req.path,
+        method: req.method,
+      });
+      return res
+        .status(429)
+        .json({
+          error: 'Too Many Requests',
+          message: 'Access denied. Rate limit exceeded.',
+        });
     }
 
     next();
   } catch (error) {
     console.error('Error in Arcjet middleware:', error);
-    res.status(500).json({ error: 'Internal Server Error', message: 'An error occurred while processing your request.' });
+    res
+      .status(500)
+      .json({
+        error: 'Internal Server Error',
+        message: 'An error occurred while processing your request.',
+      });
   }
-}
+};
 
 export default securityMiddleware;

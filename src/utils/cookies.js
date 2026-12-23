@@ -2,7 +2,7 @@ export const cookies = {
   getOptions: () => ({
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict', 
+    sameSite: 'strict',
     maxAge: 1000 * 60 * 15,
   }),
 
@@ -16,5 +16,5 @@ export const cookies = {
 
   get: (req, name) => {
     return req.cookies[name];
-  },  
+  },
 };

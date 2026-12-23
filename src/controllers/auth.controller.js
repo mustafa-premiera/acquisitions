@@ -9,18 +9,29 @@ export const signup = async (req, res, next) => {
   try {
     const validationResult = signupSchema.safeParse(req.body);
     if (!validationResult.success) {
-      const formattedErrors = formatValidationErrors(validationResult.error.issues);
+      const formattedErrors = formatValidationErrors(
+        validationResult.error.issues
+      );
       return res.status(400).json({ error: formattedErrors });
     }
 
     const user = await createUser(validationResult.data);
-    const token = jwtToken.sign({ id: user.id, email: user.email, role: user.role });
+    const token = jwtToken.sign({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
 
     cookies.set(res, 'token', token);
 
     res.status(201).json({
       message: 'User signed up successfully',
-      user: { id: user.id, name: user.username, email: user.email, role: user.role },
+      user: {
+        id: user.id,
+        name: user.username,
+        email: user.email,
+        role: user.role,
+      },
     });
   } catch (error) {
     logger.error('Error during sign-up:', error);
@@ -36,23 +47,37 @@ export const signin = async (req, res, next) => {
   try {
     const validationResult = loginSchema.safeParse(req.body);
     if (!validationResult.success) {
-      const formattedErrors = formatValidationErrors(validationResult.error.issues);
+      const formattedErrors = formatValidationErrors(
+        validationResult.error.issues
+      );
       return res.status(400).json({ error: formattedErrors });
     }
 
     const user = await authenticateUser(validationResult.data);
-    const token = jwtToken.sign({ id: user.id, email: user.email, role: user.role });
+    const token = jwtToken.sign({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
 
     cookies.set(res, 'token', token);
 
     res.status(200).json({
       message: 'User signed in successfully',
-      user: { id: user.id, name: user.username, email: user.email, role: user.role },
+      user: {
+        id: user.id,
+        name: user.username,
+        email: user.email,
+        role: user.role,
+      },
     });
   } catch (error) {
     logger.error('Error during sign-in:', error);
     // Same response for both cases, so clients can't discover which emails are registered
-    if (error.message === 'User not found' || error.message === 'Invalid password') {
+    if (
+      error.message === 'User not found' ||
+      error.message === 'Invalid password'
+    ) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 

@@ -23,8 +23,12 @@ export const getAllUsers = async () => {
   }
 };
 
-export const getUserById = async (id) => {
-  const [user] = await db.select(publicColumns).from(users).where(eq(users.id, id)).limit(1);
+export const getUserById = async id => {
+  const [user] = await db
+    .select(publicColumns)
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
   if (!user) {
     throw new Error('User not found');
   }
@@ -54,13 +58,17 @@ export const updateUser = async (id, updates) => {
     values.email = email;
   }
 
-  const [updatedUser] = await db.update(users).set(values).where(eq(users.id, id)).returning(publicColumns);
+  const [updatedUser] = await db
+    .update(users)
+    .set(values)
+    .where(eq(users.id, id))
+    .returning(publicColumns);
 
   logger.info(`User ${updatedUser.email} updated successfully`);
   return updatedUser;
 };
 
-export const deleteUser = async (id) => {
+export const deleteUser = async id => {
   await getUserById(id); // throws 'User not found'
 
   const [deletedUser] = await db

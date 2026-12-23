@@ -2,7 +2,10 @@ import logger from '#config/logger.js';
 import { formatValidationErrors } from '#utils/format.js';
 import { jwtToken } from '#utils/jwt.js';
 import { cookies } from '#utils/cookies.js';
-import { userIdSchema, updateUserSchema } from '#validations/users.validation.js';
+import {
+  userIdSchema,
+  updateUserSchema,
+} from '#validations/users.validation.js';
 import {
   getAllUsers,
   getUserById as getUserByIdService,
@@ -25,7 +28,9 @@ export const getUserById = async (req, res, next) => {
   try {
     const validationResult = userIdSchema.safeParse(req.params);
     if (!validationResult.success) {
-      return res.status(400).json({ error: formatValidationErrors(validationResult.error.issues) });
+      return res
+        .status(400)
+        .json({ error: formatValidationErrors(validationResult.error.issues) });
     }
 
     const { id } = validationResult.data;
@@ -47,12 +52,16 @@ export const updateUser = async (req, res, next) => {
   try {
     const idResult = userIdSchema.safeParse(req.params);
     if (!idResult.success) {
-      return res.status(400).json({ error: formatValidationErrors(idResult.error.issues) });
+      return res
+        .status(400)
+        .json({ error: formatValidationErrors(idResult.error.issues) });
     }
 
     const bodyResult = updateUserSchema.safeParse(req.body);
     if (!bodyResult.success) {
-      return res.status(400).json({ error: formatValidationErrors(bodyResult.error.issues) });
+      return res
+        .status(400)
+        .json({ error: formatValidationErrors(bodyResult.error.issues) });
     }
 
     if (!req.user) {
@@ -66,25 +75,39 @@ export const updateUser = async (req, res, next) => {
 
     if (!isSelf && !isAdmin) {
       logger.warn(`User ${req.user.id} tried to update user ${id}`);
-      return res.status(403).json({ error: 'You can only update your own information' });
+      return res
+        .status(403)
+        .json({ error: 'You can only update your own information' });
     }
 
     if (updates.role !== undefined && !isAdmin) {
       logger.warn(`User ${req.user.id} tried to change a role`);
-      return res.status(403).json({ error: 'Only admins can change user roles' });
+      return res
+        .status(403)
+        .json({ error: 'Only admins can change user roles' });
     }
 
     const user = await updateUserService(id, updates);
 
     // Keep the caller's session in step with their new email or role
     if (isSelf) {
-      cookies.set(res, 'token', jwtToken.sign({ id: user.id, email: user.email, role: user.role }));
+      cookies.set(
+        res,
+        'token',
+        jwtToken.sign({ id: user.id, email: user.email, role: user.role })
+      );
     }
 
     logger.info(`User ${id} updated by user ${req.user.id}`);
     res.status(200).json({
       message: 'User updated successfully',
-      user: { id: user.id, name: user.username, email: user.email, role: user.role, updatedAt: user.updatedAt },
+      user: {
+        id: user.id,
+        name: user.username,
+        email: user.email,
+        role: user.role,
+        updatedAt: user.updatedAt,
+      },
     });
   } catch (error) {
     logger.error('Error updating user:', error);
@@ -103,7 +126,9 @@ export const deleteUser = async (req, res, next) => {
   try {
     const validationResult = userIdSchema.safeParse(req.params);
     if (!validationResult.success) {
-      return res.status(400).json({ error: formatValidationErrors(validationResult.error.issues) });
+      return res
+        .status(400)
+        .json({ error: formatValidationErrors(validationResult.error.issues) });
     }
 
     if (!req.user) {
@@ -116,7 +141,9 @@ export const deleteUser = async (req, res, next) => {
 
     if (!isSelf && !isAdmin) {
       logger.warn(`User ${req.user.id} tried to delete user ${id}`);
-      return res.status(403).json({ error: 'You can only delete your own account' });
+      return res
+        .status(403)
+        .json({ error: 'You can only delete your own account' });
     }
 
     await deleteUserService(id);

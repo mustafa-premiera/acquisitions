@@ -3,14 +3,14 @@
 Express 5 API backed by **Neon Postgres** through Drizzle ORM and the Neon serverless driver.
 It runs in Docker in two modes:
 
-| | Development | Production |
-|---|---|---|
-| Compose file | `docker-compose.dev.yml` | `docker-compose.prod.yml` |
-| Env file | `.env.development` | `.env.production` |
-| Containers | `app` + `neon-local` | `app` only |
-| Database | Ephemeral Neon branch via the **Neon Local** proxy | **Neon Cloud** (`*.neon.tech`) |
-| `DATABASE_URL` | `postgres://neon:npg@neon-local:5432/neondb` | `postgres://…@ep-….neon.tech/neondb?sslmode=require` |
-| Docker target | `development` (hot reload) | `production` (prod deps only, non-root, healthcheck) |
+|                | Development                                        | Production                                           |
+| -------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| Compose file   | `docker-compose.dev.yml`                           | `docker-compose.prod.yml`                            |
+| Env file       | `.env.development`                                 | `.env.production`                                    |
+| Containers     | `app` + `neon-local`                               | `app` only                                           |
+| Database       | Ephemeral Neon branch via the **Neon Local** proxy | **Neon Cloud** (`*.neon.tech`)                       |
+| `DATABASE_URL` | `postgres://neon:npg@neon-local:5432/neondb`       | `postgres://…@ep-….neon.tech/neondb?sslmode=require` |
+| Docker target  | `development` (hot reload)                         | `production` (prod deps only, non-root, healthcheck) |
 
 ## How the database switch works
 
@@ -150,26 +150,26 @@ docker run -d -p 3000:3000 \
 
 ## Environment variables
 
-| Variable | Dev | Prod | Purpose |
-|---|---|---|---|
-| `DATABASE_URL` | Neon Local URL | Neon Cloud URL | Database connection |
-| `NEON_LOCAL_HOST` | `neon-local` | unset | Routes the driver through the proxy |
-| `NEON_API_KEY` | ✓ | – | Neon Local creates and deletes branches |
-| `NEON_PROJECT_ID` | ✓ | – | Project to branch from |
-| `PARENT_BRANCH_ID` | optional | – | Branch to copy; default is the project's default branch |
-| `JWT_SECRET` | ✓ | ✓ | Signs auth tokens |
-| `ARCJET_KEY` | ✓ | ✓ | Arcjet security middleware |
-| `ARCJET_ENV` | `development` | unset | Lets Arcjet accept local IPs |
-| `PORT`, `NODE_ENV`, `LOG_LEVEL` | ✓ | ✓ | Runtime settings |
+| Variable                        | Dev            | Prod           | Purpose                                                 |
+| ------------------------------- | -------------- | -------------- | ------------------------------------------------------- |
+| `DATABASE_URL`                  | Neon Local URL | Neon Cloud URL | Database connection                                     |
+| `NEON_LOCAL_HOST`               | `neon-local`   | unset          | Routes the driver through the proxy                     |
+| `NEON_API_KEY`                  | ✓              | –              | Neon Local creates and deletes branches                 |
+| `NEON_PROJECT_ID`               | ✓              | –              | Project to branch from                                  |
+| `PARENT_BRANCH_ID`              | optional       | –              | Branch to copy; default is the project's default branch |
+| `JWT_SECRET`                    | ✓              | ✓              | Signs auth tokens                                       |
+| `ARCJET_KEY`                    | ✓              | ✓              | Arcjet security middleware                              |
+| `ARCJET_ENV`                    | `development`  | unset          | Lets Arcjet accept local IPs                            |
+| `PORT`, `NODE_ENV`, `LOG_LEVEL` | ✓              | ✓              | Runtime settings                                        |
 
 Only the `.example` files are committed. `.gitignore` excludes `.env`, every real `.env.*` file, `logs/` and `.neon_local/`.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run docker:dev` / `docker:dev:down` | Start or stop the app with Neon Local |
-| `npm run docker:prod` / `docker:prod:down` | Start or stop the production container |
-| `npm run dev` | Run on your machine without Docker, using `.env` |
-| `npm start` | Run with plain Node (used inside the production image) |
-| `npm run db:generate` / `db:migrate` / `db:studio` | Drizzle Kit |
+| Command                                            | What it does                                           |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| `npm run docker:dev` / `docker:dev:down`           | Start or stop the app with Neon Local                  |
+| `npm run docker:prod` / `docker:prod:down`         | Start or stop the production container                 |
+| `npm run dev`                                      | Run on your machine without Docker, using `.env`       |
+| `npm start`                                        | Run with plain Node (used inside the production image) |
+| `npm run db:generate` / `db:migrate` / `db:studio` | Drizzle Kit                                            |

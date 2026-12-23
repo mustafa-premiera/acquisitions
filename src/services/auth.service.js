@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '#config/database.js';
 import { users } from '#models/user.model.js';
 
-export const hashPassword = async (password) => {
+export const hashPassword = async password => {
   try {
     return await bcrypt.hash(password, 10);
   } catch (error) {
@@ -23,7 +23,11 @@ export const comparePassword = async (password, hashedPassword) => {
 };
 
 export const createUser = async ({ name, email, password, role }) => {
-  const [existingUser] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  const [existingUser] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
   if (existingUser) {
     throw new Error('User with this email already exists');
   }
@@ -32,19 +36,32 @@ export const createUser = async ({ name, email, password, role }) => {
   const [newUser] = await db
     .insert(users)
     .values({ username: name, email, password: hashedPassword, role })
-    .returning({ id: users.id, username: users.username, email: users.email, role: users.role, createdAt: users.createdAt });
+    .returning({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      role: users.role,
+      createdAt: users.createdAt,
+    });
 
   logger.info(`User ${newUser.email} created successfully`);
   return newUser;
 };
 
 export const authenticateUser = async ({ email, password }) => {
-  const [existingUser] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  const [existingUser] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
   if (!existingUser) {
     throw new Error('User not found');
   }
 
-  const isPasswordValid = await comparePassword(password, existingUser.password);
+  const isPasswordValid = await comparePassword(
+    password,
+    existingUser.password
+  );
   if (!isPasswordValid) {
     throw new Error('Invalid password');
   }

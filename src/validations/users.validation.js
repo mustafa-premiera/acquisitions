@@ -13,6 +13,6 @@ export const updateUserSchema = z
     role: z.enum(['user', 'admin']).optional(),
   })
   .strict() // reject unknown fields such as id or createdAt
-  .refine((data) => Object.keys(data).length > 0, {
+  .refine(data => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
   });
