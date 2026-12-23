@@ -24,7 +24,7 @@ describe('API Endpoints', () => {
   describe('GET /nonexistent', () => {
     it('should return 404 Not Found', async () => {
       const response = await request(app).get('/nonexistent').expect(404);
-      expect(response.body).toHaveProperty('error', 'Not Found');
+      expect(response.body).toHaveProperty('error', 'Route Not Found');
     });
   });
 });
