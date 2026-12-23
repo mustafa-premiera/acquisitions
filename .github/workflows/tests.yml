@@ -1,0 +1,139 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Jest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NODE_ENV: test
+      NODE_OPTIONS: --experimental-vm-modules
+      # Real value from the TEST_DATABASE_URL secret when set; otherwise a placeholder
+      # (the current tests don't query the database). Never point this at production.
+      DATABASE_URL: ${{ secrets.TEST_DATABASE_URL || 'postgres://user:password@localhost:5432/acquisitions_test' }}
+      JWT_SECRET: ci-test-secret
+      LOG_LEVEL: error
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        id: tests
+        continue-on-error: true
+        run: >-
+          npm test --
+          --ci
+          --json --outputFile=test-results.json
+          --testLocationInResults
+          --coverageReporters=text
+          --coverageReporters=lcov
+          --coverageReporters=json-summary
+
+      - name: Annotate test failures
+        if: always() && steps.tests.outcome == 'failure'
+        run: |
+          if [ ! -f test-results.json ]; then
+            echo "::error title=Tests did not run::Jest exited before writing results. Check the 'Run tests' step log."
+            exit 0
+          fi
+          node --input-type=commonjs - <<'JS'
+          const fs = require('fs');
+          const results = JSON.parse(fs.readFileSync('test-results.json', 'utf8'));
+          const root = process.env.GITHUB_WORKSPACE + '/';
+          const clean = (s) => String(s || '').replace(/\u001b\[[0-9;]*m/g, '').trim();
+          const data = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+          const prop = (s) => data(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+
+          for (const suite of results.testResults) {
+            const file = suite.name.replace(root, '');
+            const failed = suite.assertionResults.filter((a) => a.status === 'failed');
+
+            if (suite.status === 'failed' && failed.length === 0) {
+              const msg = clean(suite.message).split('\n').slice(0, 8).join('\n');
+              console.log(`::error file=${prop(file)},title=${prop('Test suite failed to run')}::${data(msg)}`);
+            }
+
+            for (const test of failed) {
+              const line = test.location ? `,line=${test.location.line}` : '';
+              const msg = clean(test.failureMessages[0]).split('\n').slice(0, 8).join('\n');
+              console.log(`::error file=${prop(file)}${line},title=${prop(test.fullName)}::${data(msg)}`);
+            }
+          }
+          JS
+
+      - name: Write job summary
+        if: always()
+        run: |
+          node --input-type=commonjs - <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          const fs = require('fs');
+          const out = ['## Test results', ''];
+
+          if (fs.existsSync('test-results.json')) {
+            const r = JSON.parse(fs.readFileSync('test-results.json', 'utf8'));
+            out.push(r.success ? '✅ All tests passed' : '❌ Some tests failed', '');
+            out.push('| Total | Passed | Failed | Skipped | Suites |', '| --- | --- | --- | --- | --- |');
+            out.push(`| ${r.numTotalTests} | ${r.numPassedTests} | ${r.numFailedTests} | ${r.numPendingTests} | ${r.numPassedTestSuites}/${r.numTotalTestSuites} |`);
+
+            const failed = r.testResults.flatMap((s) =>
+              s.assertionResults.filter((a) => a.status === 'failed').map((a) => `- \`${s.name.replace(process.env.GITHUB_WORKSPACE + '/', '')}\`: ${a.fullName}`)
+            );
+            if (failed.length) out.push('', '### Failed tests', ...failed);
+          } else {
+            out.push('❌ Jest exited before writing results. Check the **Run tests** step log.');
+          }
+
+          out.push('', '## Coverage', '');
+          if (fs.existsSync('coverage/coverage-summary.json')) {
+            const t = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8')).total;
+            out.push('| Metric | Covered | Total | % |', '| --- | --- | --- | --- |');
+            for (const k of ['statements', 'branches', 'functions', 'lines']) {
+              out.push(`| ${k[0].toUpperCase() + k.slice(1)} | ${t[k].covered} | ${t[k].total} | ${t[k].pct}% |`);
+            }
+            out.push('', 'The full HTML report is in the **coverage-report** artifact (kept for 30 days).');
+          } else {
+            out.push('⚠️ No coverage report was generated.');
+          }
+
+          console.log(out.join('\n'));
+          JS
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage/
+            test-results.json
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Fail if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "::error::Tests failed. Run 'npm test' locally to reproduce."
+          exit 1

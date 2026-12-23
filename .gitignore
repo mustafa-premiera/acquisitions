@@ -7,3 +7,7 @@ logs/
 .env.*
 !.env.development.example
 !.env.production.example
+
+# Test output
+coverage/
+test-results.json

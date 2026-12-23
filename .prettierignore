@@ -4,3 +4,4 @@ logs/
 drizzle/
 *.log
 package-lock.json
+test-results.json

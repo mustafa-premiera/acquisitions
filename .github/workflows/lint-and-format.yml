@@ -1,0 +1,78 @@
+name: Lint and Format
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-format:
+    name: ESLint and Prettier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # setup-node registers ESLint problem matchers, so each ESLint error
+      # appears as an inline annotation on the offending line.
+      - name: Run ESLint
+        id: eslint
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Suggest ESLint fix
+        if: steps.eslint.outcome == 'failure'
+        run: |
+          echo "::error title=ESLint found problems::Run 'npm run lint:fix' locally to fix auto-fixable issues, then fix the remaining ones by hand and push again."
+
+      - name: Check formatting with Prettier
+        id: prettier
+        continue-on-error: true
+        run: npm run format:check
+
+      - name: Annotate unformatted files
+        if: steps.prettier.outcome == 'failure'
+        run: |
+          files=$(npx prettier --list-different . || true)
+          for f in $files; do
+            echo "::error file=$f,title=Prettier::This file is not formatted. Run 'npm run format' locally and commit the result."
+          done
+          echo "::error title=Prettier found unformatted files::Run 'npm run format' locally to fix formatting, then push again."
+
+      - name: Write job summary
+        if: always()
+        run: |
+          status() { [ "$1" = "success" ] && echo "✅ Passed" || echo "❌ Failed"; }
+          {
+            echo "## Lint and format results"
+            echo ""
+            echo "| Check | Result | How to fix |"
+            echo "| --- | --- | --- |"
+            echo "| ESLint (\`npm run lint\`) | $(status '${{ steps.eslint.outcome }}') | \`npm run lint:fix\` |"
+            echo "| Prettier (\`npm run format:check\`) | $(status '${{ steps.prettier.outcome }}') | \`npm run format\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail if issues were found
+        if: steps.eslint.outcome == 'failure' || steps.prettier.outcome == 'failure'
+        run: |
+          echo "::error::Lint or format checks failed. Run 'npm run lint:fix' and 'npm run format' locally, then push again."
+          exit 1
